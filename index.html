@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PipelineAI — SalesFlow AI</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue:       #204C8D;
+      --blue-light: #2E6BC4;
+      --blue-pale:  #E8EEF7;
+      --blue-dark:  #162F56;
+      --amber:      #F59E0B;
+      --amber-pale: #FEF3C7;
+      --green:      #10B981;
+      --green-pale: #D1FAE5;
+      --red:        #EF4444;
+      --red-pale:   #FEE2E2;
+      --grey-50:    #F9FAFB;
+      --grey-100:   #F3F4F6;
+      --grey-200:   #E5E7EB;
+      --grey-400:   #9CA3AF;
+      --grey-600:   #4B5563;
+      --grey-800:   #1F2937;
+      --white:      #FFFFFF;
+      --sidebar-w:  220px;
+      --radius:     10px;
+      --shadow:     0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md:  0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--grey-50); color: var(--grey-800); display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar { width: var(--sidebar-w); background: var(--blue-dark); position: fixed; top: 0; left: 0; height: 100vh; display: flex; flex-direction: column; padding: 20px 12px; z-index: 100; }
+    .logo-wrap { display: flex; align-items: center; gap: 10px; padding: 4px 8px; margin-bottom: 28px; }
+    .logo-icon { width: 34px; height: 34px; background: var(--blue-light); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .logo-text { font-size: 17px; font-weight: 700; color: white; letter-spacing: -0.3px; }
+    .logo-sub  { font-size: 10px; color: rgba(255,255,255,0.4); font-weight: 400; margin-top: 1px; }
+    .nav-label { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 1px; padding: 0 8px; margin-bottom: 6px; margin-top: 16px; }
+    .nav-item  { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 8px; color: rgba(255,255,255,0.6); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+    .nav-item:hover  { background: rgba(255,255,255,0.07); color: white; }
+    .nav-item.active { background: var(--blue-light); color: white; }
+    .sidebar-footer { margin-top: auto; padding: 12px 8px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 10px; }
+    .user-avatar { width: 32px; height: 32px; background: var(--blue-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: white; flex-shrink: 0; }
+    .user-name { font-size: 13px; font-weight: 600; color: white; }
+    .user-role { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; }
+    .topbar { background: white; border-bottom: 1px solid var(--grey-200); padding: 0 28px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .topbar-title { font-size: 16px; font-weight: 700; color: var(--grey-800); }
+    .content { padding: 24px 28px; }
+
+    /* BUTTONS */
+    .btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; font-family: inherit; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary   { background: var(--blue); color: white; }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-light); }
+    .btn-secondary { background: var(--grey-100); color: var(--grey-800); }
+    .btn-secondary:hover:not(:disabled) { background: var(--grey-200); }
+    .btn-ghost { background: transparent; color: var(--grey-600); border: 1px solid var(--grey-200); }
+    .btn-ghost:hover:not(:disabled) { background: var(--grey-50); }
+    .btn-amber { background: var(--amber); color: white; }
+    .btn-amber:hover:not(:disabled) { background: #D97706; }
+    .btn-green { background: var(--green); color: white; }
+    .btn-red   { background: var(--red); color: white; }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card  { background: white; border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--grey-200); }
+    .stat-label { font-size: 12px; font-weight: 500; color: var(--grey-400); margin-bottom: 8px; }
+    .stat-value { font-size: 28px; font-weight: 700; line-height: 1; font-family: 'DM Mono', monospace; }
+
+    /* LAYOUT */
+    .two-col { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+
+    /* CARDS */
+    .card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--grey-200); }
+    .card-header { padding: 16px 20px 12px; border-bottom: 1px solid var(--grey-100); display: flex; align-items: center; justify-content: space-between; }
+    .card-title  { font-size: 14px; font-weight: 700; color: var(--grey-800); }
+    .card-body   { padding: 20px; }
+
+    /* FORM */
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    label { font-size: 12px; font-weight: 600; color: var(--grey-600); }
+    input, select, textarea {
+      padding: 9px 12px; border: 1.5px solid var(--grey-200); border-radius: 8px;
+      font-size: 14px; font-family: inherit; color: var(--grey-800); background: white;
+      transition: border-color 0.15s; outline: none; width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(32,76,141,0.08); }
+    textarea { resize: vertical; }
+
+    /* BADGES */
+    .badge       { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .badge-blue  { background: var(--blue-pale); color: var(--blue); }
+    .badge-amber { background: var(--amber-pale); color: #92400E; }
+    .badge-green { background: var(--green-pale); color: #065F46; }
+    .badge-red   { background: var(--red-pale); color: #991B1B; }
+    .badge-grey  { background: var(--grey-100); color: var(--grey-600); }
+
+    /* DEAL CARDS */
+    .deal-card { background: white; border-radius: var(--radius); border: 1px solid var(--grey-200); border-left: 4px solid var(--grey-300); box-shadow: var(--shadow); margin-bottom: 12px; overflow: hidden; transition: box-shadow 0.15s; }
+    .deal-card:hover { box-shadow: var(--shadow-md); }
+    .deal-card.risk-hoog   { border-left-color: var(--red); }
+    .deal-card.risk-medium { border-left-color: var(--amber); }
+    .deal-card.risk-laag   { border-left-color: var(--green); }
+
+    .deal-top  { padding: 16px 20px 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .deal-avatar { width: 38px; height: 38px; border-radius: 9px; background: var(--blue-pale); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--blue); flex-shrink: 0; }
+    .deal-name { font-size: 15px; font-weight: 700; color: var(--grey-800); margin-bottom: 2px; }
+    .deal-meta { font-size: 12px; color: var(--grey-400); margin-bottom: 7px; }
+    .deal-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .risk-score { text-align: center; min-width: 52px; }
+    .risk-num { font-size: 26px; font-weight: 700; font-family: 'DM Mono', monospace; line-height: 1; }
+    .risk-num.hoog   { color: var(--red); }
+    .risk-num.medium { color: var(--amber); }
+    .risk-num.laag   { color: var(--green); }
+    .risk-lbl { font-size: 10px; color: var(--grey-400); font-weight: 600; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .deal-body { padding: 0 20px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .ai-label { font-size: 11px; font-weight: 600; color: var(--grey-400); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 5px; }
+    .ai-text  { font-size: 13px; line-height: 1.55; color: var(--grey-800); }
+    .action-box { grid-column: 1 / -1; background: var(--blue-pale); border-radius: 8px; padding: 12px 14px; border-left: 3px solid var(--blue); }
+    .action-box .ai-label { color: var(--blue); }
+    .action-box .ai-text  { font-weight: 600; color: var(--blue-dark); font-style: italic; }
+
+    .deal-footer { padding: 10px 20px; background: var(--grey-50); border-top: 1px solid var(--grey-100); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    /* COACH BOX */
+    .coach-box { background: var(--blue-dark); border-radius: var(--radius); padding: 20px 24px; margin-top: 20px; }
+    .coach-title { font-size: 14px; font-weight: 700; color: var(--amber); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .coach-text  { font-size: 14px; line-height: 1.65; color: rgba(255,255,255,0.8); }
+
+    /* DEAL LIST IN SIDEBAR */
+    .deal-list-item { padding: 11px 20px; border-bottom: 1px solid var(--grey-100); display: flex; align-items: center; gap: 10px; cursor: pointer; transition: background 0.1s; }
+    .deal-list-item:hover { background: var(--grey-50); }
+    .deal-list-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* LOADING / EMPTY */
+    .spinner { width: 32px; height: 32px; border: 3px solid var(--grey-200); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 14px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-wrap { text-align: center; padding: 56px 0; }
+    .loading-wrap p { font-size: 14px; color: var(--grey-400); }
+    .empty-wrap { text-align: center; padding: 56px 0; color: var(--grey-400); font-size: 14px; }
+
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .section-title  { font-size: 15px; font-weight: 700; color: var(--grey-800); }
+    .divider { height: 1px; background: var(--grey-100); margin: 14px 0; }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .deal-body { grid-template-columns: 1fr; }
+      .action-box { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+
+    const WORKER_URL = "https://salesflow-proxy.rickhermanns.workers.dev";
+
+    const EXAMPLE_DEALS = [
+      {
+        klant: "Van den Berg Verpakkingen BV",
+        contact: "Peter van den Berg",
+        waarde: "28.000",
+        fase: "Offerte verstuurd",
+        kans: "55",
+        stilstand: "18",
+        context: "Offerte voor JetCleaning machine + Flexoclean pakket staat open. Na demo positief maar geen reactie meer. Druk vanuit productie om drukkwaliteit te verbeteren."
+      },
+      {
+        klant: "FlexPack Nederland",
+        contact: "Sabine Meijer",
+        waarde: "45.000",
+        fase: "Beslissing verwacht",
+        kans: "70",
+        stilstand: "4",
+        context: "Overstap naar watergebaseerde inkten dwingt hen tot nieuwe reinigingsoplossing. DMU-vergadering volgende week. Concurrent ook in beeld met goedkoper alternatief."
+      },
+      {
+        klant: "Hendriksen Label & Print",
+        contact: "Joost Hendriksen",
+        waarde: "14.500",
+        fase: "Demo gepland",
+        kans: "45",
+        stilstand: "2",
+        context: "DGA wil JetCleaning machine zien in actie. Twijfelt over ROI. Concurrent heeft al machine geleverd bij naburig bedrijf — dat is zijn referentie."
+      },
+      {
+        klant: "De Groot Kartonage",
+        contact: "Marieke de Groot",
+        waarde: "62.000",
+        fase: "Contractverlenging",
+        kans: "65",
+        stilstand: "22",
+        context: "Bestaande klant, contract loopt over 6 weken af. Concurrent heeft actief offerte ingediend. Relatie is goed maar er is geen contact geweest over verlenging."
+      },
+    ];
+
+    async function analyseDeal(deal, ctx) {
+      const prompt = `Je bent een B2B sales coach voor de packaging print industrie. Analyseer deze deal scherp en eerlijk.
+
+DEAL:
+Klant: ${deal.klant}
+Contact: ${deal.contact}
+Waarde: €${deal.waarde}
+Fase: ${deal.fase}
+Kans: ${deal.kans}%
+Dagen stilstand: ${deal.stilstand}
+Context: ${deal.context}
+
+PIPELINE CONTEXT: ${ctx}
+
+Geef ALLEEN een JSON object, geen markdown:
+{
+  "risico": "hoog" | "medium" | "laag",
+  "risico_score": getal 1-10,
+  "diagnose": "Wat is er écht aan de hand? Max 2 zinnen, direct en eerlijk.",
+  "kans_inschatting": getal 0-100,
+  "actie": "De ene concrete actie voor morgen. Specifiek en uitvoerbaar, max 20 woorden.",
+  "bezwaar": "Het meest waarschijnlijke bezwaar en hoe je het omkeert. Max 2 zinnen.",
+  "forecast": "te verwachten" | "onzeker" | "gevaar"
+}`;
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "claude-sonnet-4-20250514",
+            max_tokens: 600,
+            messages: [{ role: "user", content: prompt }]
+          })
+        });
+        const data = await res.json();
+        const text = data.content?.[0]?.text || "{}";
+        return JSON.parse(text.replace(/```json|```/g, "").trim());
+      } catch(e) { return null; }
+    }
+
+    async function generateCoach(deals, analyses, ctx) {
+      const summary = deals.map((d,i) => {
+        const a = analyses[i];
+        return `${d.klant} (€${d.waarde}, ${d.fase}, risico: ${a?.risico||"?"}, forecast: ${a?.forecast||"?"})`;
+      }).join("; ");
+
+      const prompt = `Je bent een sales manager bij Clean Solutions Group — Packaging Print divisie. Pipeline review in 4 zinnen max.
+
+PIPELINE: ${summary}
+CONTEXT: ${ctx}
+
+Schrijf een directe coaching samenvatting in de jij-vorm: staat van de pipeline, waar zit het gevaar, wat is de #1 actie deze week.`;
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "claude-sonnet-4-20250514",
+            max_tokens: 400,
+            messages: [{ role: "user", content: prompt }]
+          })
+        });
+        const data = await res.json();
+        return data.content?.[0]?.text || "";
+      } catch(e) { return ""; }
+    }
+
+    function initials(name) {
+      return name.split(" ").filter(Boolean).slice(0,2).map(n=>n[0]).join("").toUpperCase();
+    }
+
+    function PipelineAI() {
+      const [deals, setDeals]       = React.useState(EXAMPLE_DEALS);
+      const [ctx, setCtx]           = React.useState("Accountmanager bij Clean Solutions Group — Packaging Print. Wij verkopen Flexoclean reinigingsmiddelen, JetCleaning machines en locatie-audits aan flexodrukkers. Gemiddelde dealcycle 6–10 weken, dealwaarde €10.000–€70.000.");
+      const [newDeal, setNewDeal]   = React.useState({ klant:"", contact:"", waarde:"", fase:"Eerste gesprek", kans:"50", stilstand:"0", context:"" });
+      const [analyses, setAnalyses] = React.useState({});
+      const [coach, setCoach]       = React.useState("");
+      const [loading, setLoading]   = React.useState(false);
+      const [done, setDone]         = React.useState(false);
+      const [activeNav, setActiveNav] = React.useState("pipeline");
+
+      const runAnalysis = React.useCallback(async () => {
+        setLoading(true); setDone(false); setAnalyses({}); setCoach("");
+        const result = {};
+        for (let i = 0; i < deals.length; i++) {
+          const a = await analyseDeal(deals[i], ctx);
+          if (a) result[i] = a;
+          setAnalyses({...result});
+        }
+        const c = await generateCoach(deals, result, ctx);
+        setCoach(c);
+        setLoading(false); setDone(true);
+      }, [deals, ctx]);
+
+      const addDeal = () => {
+        if (!newDeal.klant) return;
+        setDeals(p => [...p, newDeal]);
+        setNewDeal({ klant:"", contact:"", waarde:"", fase:"Eerste gesprek", kans:"50", stilstand:"0", context:"" });
+        setDone(false); setAnalyses({});
+      };
+
+      const removeDeal = (idx) => {
+        setDeals(p => p.filter((_,i) => i!==idx));
+        setDone(false); setAnalyses({});
+      };
+
+      // KPIs
+      const totalVal = deals.reduce((s,d) => s+(parseFloat(d.waarde)||0), 0);
+      const avgKans  = deals.length ? Math.round(deals.reduce((s,d) => s+(parseFloat(d.kans)||0), 0)/deals.length) : 0;
+      const stalCount = deals.filter(d => parseInt(d.stilstand)>=14).length;
+      const riskCount = Object.values(analyses).filter(a => a?.risico==="hoog").length;
+
+      const riskClass = (r) => r==="hoog" ? "risk-hoog" : r==="medium" ? "risk-medium" : r==="laag" ? "risk-laag" : "";
+      const dotColor  = (r) => r==="hoog" ? "var(--red)" : r==="medium" ? "var(--amber)" : "var(--green)";
+      const forecastBadge = (f) => f==="te verwachten"
+        ? <span className="badge badge-green">{f}</span>
+        : f==="onzeker"
+        ? <span className="badge badge-amber">{f}</span>
+        : <span className="badge badge-red">{f}</span>;
+
+      return (
+        <>
+          {/* Sidebar */}
+          <aside className="sidebar">
+            <div className="logo-wrap">
+              <div className="logo-icon">📊</div>
+              <div>
+                <div className="logo-text">PipelineAI</div>
+                <div className="logo-sub">SalesFlow AI Suite</div>
+              </div>
+            </div>
+
+            <div className="nav-label">Menu</div>
+            <div className={`nav-item ${activeNav==="pipeline"?"active":""}`} onClick={()=>setActiveNav("pipeline")}>
+              <span>📊</span> Pipeline
+            </div>
+            <div className={`nav-item ${activeNav==="deal"?"active":""}`} onClick={()=>setActiveNav("deal")}>
+              <span>➕</span> Deal toevoegen
+            </div>
+            <div className={`nav-item ${activeNav==="context"?"active":""}`} onClick={()=>setActiveNav("context")}>
+              <span>⚙️</span> Context
+            </div>
+
+            <div className="nav-label" style={{marginTop:24}}>Suite</div>
+            <div className="nav-item" style={{opacity:0.4,cursor:"default"}}><span>🎯</span> LeadFlow</div>
+            <div className="nav-item" style={{opacity:0.4,cursor:"default"}}><span>📋</span> VisitFlow</div>
+            <div className="nav-item" style={{opacity:0.4,cursor:"default"}}><span>📣</span> BrandPulse</div>
+
+            <div className="sidebar-footer">
+              <div className="user-avatar">RH</div>
+              <div>
+                <div className="user-name">Rick Hermanns</div>
+                <div className="user-role">SalesFlow AI</div>
+              </div>
+            </div>
+          </aside>
+
+          {/* Main */}
+          <div className="main">
+            <div className="topbar">
+              <div className="topbar-title">
+                {activeNav==="pipeline" ? "Pipeline analyse" : activeNav==="deal" ? "Deal toevoegen" : "Pipeline context"}
+              </div>
+              <div style={{display:"flex",gap:10}}>
+                {activeNav==="pipeline" && (
+                  <button className="btn btn-amber" onClick={runAnalysis} disabled={loading||deals.length===0}>
+                    {loading ? "⏳ Analyseren..." : "⚡ Analyseer pipeline"}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="content">
+
+              {/* ── PIPELINE VIEW ── */}
+              {activeNav==="pipeline" && (
+                <>
+                  {/* KPIs */}
+                  <div className="stats-grid">
+                    <div className="stat-card">
+                      <div className="stat-label">Pipeline waarde</div>
+                      <div className="stat-value" style={{color:"var(--blue)"}}>€{(totalVal/1000).toFixed(0)}k</div>
+                    </div>
+                    <div className="stat-card">
+                      <div className="stat-label">Actieve deals</div>
+                      <div className="stat-value" style={{color:"var(--blue)"}}>{deals.length}</div>
+                    </div>
+                    <div className="stat-card">
+                      <div className="stat-label">Stilstaand (&gt;14d)</div>
+                      <div className="stat-value" style={{color: stalCount>0 ? "var(--amber)" : "var(--green)"}}>{stalCount}</div>
+                    </div>
+                    <div className="stat-card">
+                      <div className="stat-label">Hoog risico</div>
+                      <div className="stat-value" style={{color: riskCount>0 ? "var(--red)" : "var(--green)"}}>
+                        {done ? riskCount : <span style={{color:"var(--grey-300)",fontSize:20}}>–</span>}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Deals */}
+                  <div className="section-header">
+                    <span className="section-title">Deals — {deals.length}</span>
+                    {done && <span className="badge badge-blue">AI geanalyseerd</span>}
+                  </div>
+
+                  {loading && (
+                    <div className="loading-wrap">
+                      <div className="spinner" />
+                      <p>AI analyseert deals en schrijft coaching...</p>
+                    </div>
+                  )}
+
+                  {!loading && deals.map((deal, i) => {
+                    const a = analyses[i];
+                    return (
+                      <div key={i} className={`deal-card ${a ? riskClass(a.risico) : ""}`}>
+                        <div className="deal-top">
+                          <div style={{display:"flex",gap:12,alignItems:"flex-start"}}>
+                            <div className="deal-avatar">{initials(deal.klant)}</div>
+                            <div>
+                              <div className="deal-name">{deal.klant}</div>
+                              <div className="deal-meta">{deal.contact} · €{parseInt(deal.waarde||0).toLocaleString("nl-NL")} · {deal.stilstand}d stil</div>
+                              <div className="deal-tags">
+                                <span className="badge badge-blue">{deal.fase}</span>
+                                <span className="badge badge-grey">{deal.kans}% kans</span>
+                                {a && forecastBadge(a.forecast)}
+                              </div>
+                            </div>
+                          </div>
+                          <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4}}>
+                            {a ? (
+                              <div className="risk-score">
+                                <div className={`risk-num ${a.risico}`}>{a.risico_score}</div>
+                                <div className="risk-lbl">Risico</div>
+                              </div>
+                            ) : (
+                              <button className="btn btn-ghost" style={{padding:"6px 10px",fontSize:11}} onClick={()=>removeDeal(i)}>✕</button>
+                            )}
+                          </div>
+                        </div>
+
+                        {a && (
+                          <div className="deal-body">
+                            <div>
+                              <div className="ai-label">Diagnose</div>
+                              <div className="ai-text">{a.diagnose}</div>
+                            </div>
+                            <div>
+                              <div className="ai-label">Bezwaar & respons</div>
+                              <div className="ai-text">{a.bezwaar}</div>
+                            </div>
+                            <div className="action-box">
+                              <div className="ai-label">Actie voor morgen</div>
+                              <div className="ai-text">→ {a.actie}</div>
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="deal-footer">
+                          <button className="btn btn-primary" style={{padding:"7px 14px",fontSize:12}}>📞 Bellen</button>
+                          <button className="btn btn-ghost"   style={{padding:"7px 14px",fontSize:12}}>✉️ Opvolgen</button>
+                          {a && (
+                            <span style={{marginLeft:"auto",fontSize:11,color:"var(--grey-400)"}}>
+                              Kans AI: <strong style={{color: a.kans_inschatting>=60?"var(--green)":a.kans_inschatting>=40?"var(--amber)":"var(--red)"}}>{a.kans_inschatting}%</strong>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {/* Coach */}
+                  {coach && (
+                    <div className="coach-box">
+                      <div className="coach-title">🏁 Sales Coach — Pipeline Review</div>
+                      <div className="coach-text">{coach}</div>
+                    </div>
+                  )}
+
+                  {!loading && !done && (
+                    <div className="empty-wrap">
+                      <div style={{fontSize:32,marginBottom:12}}>📊</div>
+                      <p>Klik op "Analyseer pipeline" om te starten.</p>
+                      <p style={{marginTop:6,fontSize:12}}>De AI beoordeelt elk deal op risico en geeft concrete acties.</p>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* ── DEAL TOEVOEGEN ── */}
+              {activeNav==="deal" && (
+                <div style={{maxWidth:560}}>
+                  <div className="card">
+                    <div className="card-header">
+                      <span className="card-title">Nieuwe deal</span>
+                      <span className="badge badge-grey">{deals.length} deals</span>
+                    </div>
+                    <div className="card-body">
+                      <div className="form-group">
+                        <label>Klant / bedrijf</label>
+                        <input value={newDeal.klant} onChange={e=>setNewDeal(p=>({...p,klant:e.target.value}))} placeholder="Van den Berg Verpakkingen BV" />
+                      </div>
+                      <div className="form-group">
+                        <label>Contactpersoon</label>
+                        <input value={newDeal.contact} onChange={e=>setNewDeal(p=>({...p,contact:e.target.value}))} placeholder="Peter van den Berg" />
+                      </div>
+                      <div className="form-group">
+                        <label>Dealwaarde (€)</label>
+                        <input value={newDeal.waarde} onChange={e=>setNewDeal(p=>({...p,waarde:e.target.value}))} placeholder="25000" type="number" />
+                      </div>
+                      <div className="form-group">
+                        <label>Fase</label>
+                        <select value={newDeal.fase} onChange={e=>setNewDeal(p=>({...p,fase:e.target.value}))}>
+                          {["Eerste gesprek","Behoefteanalyse","Demo / locatiebezoek","Voorstel besproken","Offerte verstuurd","Beslissing verwacht","Contractverlenging"].map(f=><option key={f}>{f}</option>)}
+                        </select>
+                      </div>
+                      <div className="form-group">
+                        <label>Geschatte kans (%)</label>
+                        <input value={newDeal.kans} onChange={e=>setNewDeal(p=>({...p,kans:e.target.value}))} type="number" min="0" max="100" />
+                      </div>
+                      <div className="form-group">
+                        <label>Dagen zonder actie</label>
+                        <input value={newDeal.stilstand} onChange={e=>setNewDeal(p=>({...p,stilstand:e.target.value}))} type="number" min="0" />
+                      </div>
+                      <div className="form-group">
+                        <label>Context / stand van zaken</label>
+                        <textarea value={newDeal.context} onChange={e=>setNewDeal(p=>({...p,context:e.target.value}))} rows={4} placeholder="Bijv: offerte verstuurd voor JetCleaning machine, concurrent ook in beeld, contact is positief maar afwachtend..." />
+                      </div>
+                      <button className="btn btn-primary" style={{width:"100%"}} onClick={addDeal} disabled={!newDeal.klant}>
+                        + Deal toevoegen aan pipeline
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ── CONTEXT ── */}
+              {activeNav==="context" && (
+                <div style={{maxWidth:560}}>
+                  <div className="card">
+                    <div className="card-header">
+                      <span className="card-title">Pipeline context</span>
+                    </div>
+                    <div className="card-body">
+                      <p style={{fontSize:13,color:"var(--grey-400)",marginBottom:16}}>
+                        De AI gebruikt dit als achtergrond bij de coaching. Beschrijf je product, doelgroep en typische dealcycle.
+                      </p>
+                      <div className="form-group">
+                        <label>Context</label>
+                        <textarea value={ctx} onChange={e=>setCtx(e.target.value)} rows={6} />
+                      </div>
+                      <div className="divider" />
+                      <button className="btn btn-primary" onClick={()=>setActiveNav("pipeline")}>
+                        Opslaan & terug naar pipeline
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<PipelineAI />);
+  </script>
+</body>
+</html>
